@@ -1,0 +1,24 @@
+<div class="navbar">Digital Bank</div>
+<div class="container">
+  <div class="card">
+    <h3>Account</h3>
+    <p id="acct"></p>
+    <p id="balance"></p>
+  </div>
+  <div class="card">
+    <h3>Fund Wallet</h3>
+    <button onclick="fundUSD()">Fund USD (Stripe)</button>
+    <button onclick="fundCrypto()">Fund Crypto</button>
+  </div>
+  <div class="card">
+    <h3>Transfer</h3>
+    <input id="to" placeholder="Recipient">
+    <input id="amount" type="number">
+    <button onclick="send()">Send</button>
+  </div>
+  <div class="card">
+    <h3>Transactions</h3>
+    <ul id="txList"></ul>
+  </div>
+</div>
+<script src="app.js"></script>
