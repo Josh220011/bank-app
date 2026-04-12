@@ -57,7 +57,7 @@ app.post("/login", async (req, res) => {
 
     res.json({
       message: "Login successful",
-      token, // ✅ THIS IS WHAT YOU NEED
+      token, // 
       user: {
         id: user._id,
         email: user.email
