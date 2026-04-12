@@ -63,28 +63,13 @@ app.post("/login", async (req, res) => {
       user: {
         id: user._id,
         email: user.email
-      } 
-
-       // 🔑 CREATE TOKEN
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
-    );
-
-    res.json({
-      message: "Login successful",
-      token, // ✅ THIS IS WHAT YOU NEED
-      user: {
-        id: user._id,
-        email: user.email
       }
     });
+
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Server error" });
   }
-  
 });
 
 // Get profile
@@ -141,7 +126,8 @@ app.post("/deposit", auth, async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-//withdrawal
+
+//withdraw
 app.post("/withdraw", auth, async (req, res) => {
   try {
     const { amount } = req.body;
