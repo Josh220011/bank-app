@@ -5,7 +5,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const cors = require("cors");
 const axios = require("axios");
-const Stripe = require("stripe");
+const Stripe = require("stripe");  
 
 
 const User = require("./models/User");
