@@ -107,6 +107,26 @@ app.post("/fund-usd", auth, async (req, res) => {
   res.json({ clientSecret: paymentIntent.client_secret });
 });
 
+//deposit
+app.post("/deposit", auth, async (req, res) => {
+  try {
+    const { amount } = req.body;
+
+    const user = await User.findById(req.user.id);
+
+    user.balance += Number(amount);
+    await user.save();
+
+    res.json({
+      message: "Deposit successful",
+      balance: user.balance
+    });
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Coinbase crypto funding
 app.post("/crypto-fund", auth, async (req, res) => {
   const response = await axios.post(
