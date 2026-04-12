@@ -34,21 +34,38 @@ app.post("/register", async (req, res) => {
 });
 
 // Login
-const jwt = require("jsonwebtoken");
-
 app.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    // Check if body exists
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password required" });
+    }
+
+    // Find user
     const user = await User.findOne({ email });
 
     if (!user) {
-      return res.status(400).json({ message: "User not found" });
+      return res.status(400).json({ error: "User not found" });
     }
 
-    // (Optional: add password check if using bcrypt)
+    // Compare password
+    const isMatch = await bcrypt.compare(password, user.password);
 
-    // 🔑 CREATE TOKEN
+    if (!isMatch) {
+      return res.status(400).json({ error: "Invalid credentials" });
+    }
+
+    // Success
+    res.json({
+      message: "Login successful",
+      user: {
+        id: user._id,
+        email: user.email
+      } 
+
+       // 🔑 CREATE TOKEN
     const token = jwt.sign(
       { id: user._id, email: user.email },
       process.env.JWT_SECRET,
@@ -57,16 +74,17 @@ app.post("/login", async (req, res) => {
 
     res.json({
       message: "Login successful",
-      token, // 
+      token, // ✅ THIS IS WHAT YOU NEED
       user: {
         id: user._id,
         email: user.email
       }
     });
-
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
   }
+  
 });
 
 // Get profile
@@ -123,8 +141,7 @@ app.post("/deposit", auth, async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
-//withdraw
+//withdrawal
 app.post("/withdraw", auth, async (req, res) => {
   try {
     const { amount } = req.body;
