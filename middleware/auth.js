@@ -11,4 +11,13 @@ module.exports = function(req, res, next) {
   } catch {
     res.status(401).json({ message: "Invalid token" });
   }
+  const express = require("express");
+const router = express.Router();
+
+// REGISTER ROUTE
+router.post("/register", (req, res) => {
+  res.json({ message: "Register route working" });
+});
+
+module.exports = router;
 };

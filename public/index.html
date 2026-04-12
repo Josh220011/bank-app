@@ -1,70 +1,94 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
   <title>Bank App</title>
 </head>
 <body>
 
-<h2>Register</h2>
-<input id="name" placeholder="Name"><br>
-<input id="email" placeholder="Email"><br>
-<input id="password" type="password" placeholder="Password"><br>
-<button onclick="register()">Register</button>
+  <h2>Register</h2>
+  <input id="name" placeholder="Name"><br>
+  <input id="email" placeholder="Email"><br>
+  <input id="password" type="password" placeholder="Password"><br>
+  <button onclick="register()">Register</button>
 
-<h2>Login</h2>
-<input id="loginEmail" placeholder="Email"><br>
-<input id="loginPassword" type="password" placeholder="Password"><br>
-<button onclick="login()">Login</button>
+  <h2>Login</h2>
+  <input id="loginEmail" placeholder="Email"><br>
+  <input id="loginPassword" type="password" placeholder="Password"><br>
+  <button onclick="login()">Login</button>
 
-<h2>Dashboard</h2>
-<button onclick="getProfile()">Load Profile</button>
-<p id="profile"></p>
+  <h2>Dashboard</h2>
+  <button onclick="getProfile()">Load Profile</button>
+  <p id="profile"></p>
 
-<script>
-const baseURL = "http://localhost:5000";
+  <script>
+    // 🔹 Replace with your ngrok HTTPS URL
+    const baseURL = "https://abcd1234.ngrok.io";
 
-async function register() {
-  const res = await fetch(baseURL + "/register", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-      name: document.getElementById("name").value,
-      email: document.getElementById("email").value,
-      password: document.getElementById("password").value
-    })
-  });
+    async function register() {
+      try {
+        const res = await fetch(`${baseURL}/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+          })
+        });
 
-  const data = await res.json();
-  alert(JSON.stringify(data));
-}
-
-async function login() {
-  const res = await fetch(baseURL + "/login", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-      email: document.getElementById("loginEmail").value,
-      password: document.getElementById("loginPassword").value
-    })
-  });
-
-  const data = await res.json();
-  localStorage.setItem("token", data.token);
-  alert("Login successful");
-}
-
-async function getProfile() {
-  const res = await fetch(baseURL + "/profile", {
-    headers: {
-      Authorization: "Bearer " + localStorage.getItem("token")
+        if (!res.ok) throw new Error(`Server error: ${res.status}`);
+        const data = await res.json();
+        alert(JSON.stringify(data));
+      } catch (err) {
+        alert("Error: " + err.message);
+        console.error(err);
+      }
     }
-  });
 
-  const data = await res.json();
-  document.getElementById("profile").innerText =
-    `Name: ${data.name}, Balance: ₦${data.balance || 0}`;
-}
-</script>
+    async function login() {
+      try {
+        const res = await fetch(`${baseURL}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value,
+            password: document.getElementById("loginPassword").value
+          })
+        });
+
+        if (!res.ok) throw new Error(`Server error: ${res.status}`);
+        const data = await res.json();
+        if (!data.token) throw new Error("No token received");
+        localStorage.setItem("token", data.token);
+        alert("Login successful!");
+      } catch (err) {
+        alert("Login failed: " + err.message);
+        console.error(err);
+      }
+    }
+
+    async function getProfile() {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) return alert("Please login first");
+
+        const res = await fetch(`${baseURL}/profile`, {
+          headers: {
+            Authorization: "Bearer " + token
+          }
+        });
+
+        if (!res.ok) throw new Error(`Server error: ${res.status}`);
+        const data = await res.json();
+        document.getElementById("profile").innerText =
+          `Name: ${data.name}, Balance: ₦${data.balance || 0}`;
+      } catch (err) {
+        alert("Failed to load profile: " + err.message);
+        console.error(err);
+      }
+    }
+  </script>
 
 </body>
 </html>

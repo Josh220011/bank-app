@@ -24,32 +24,60 @@ mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB connected"))
   .catch(err => console.log(err));
 
-// Signup
-app.post("/signup", async (req, res) => {
-  const { username, password } = req.body;
+// Register
+app.post("/register", async (req, res) => {
+  const { email, password } = req.body;
   const hashed = await bcrypt.hash(password, 10);
-  const user = new User({ username, password: hashed });
+  const user = new User({ email, password: hashed });
   await user.save();
   res.json({ message: "User created" });
 });
 
 // Login
 app.post("/login", async (req, res) => {
-  const { username, password } = req.body;
-  const user = await User.findOne({ username });
-  if (!user) return res.status(400).json({ message: "User not found" });
+  try {
+    const { email, password } = req.body;
 
-  const valid = await bcrypt.compare(password, user.password);
-  if (!valid) return res.status(400).json({ message: "Wrong password" });
+    // Check if body exists
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password required" });
+    }
 
-  const token = jwt.sign({ id: user._id, username: user.username }, process.env.JWT_SECRET);
-  res.json({ token });
+    // Find user
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(400).json({ error: "User not found" });
+    }
+
+    // Compare password
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+      return res.status(400).json({ error: "Invalid credentials" });
+    }
+
+    // Success
+    res.json({
+      message: "Login successful",
+      user: {
+        id: user._id,
+        email: user.email
+      }
+    });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
 });
 
 // Get profile
-app.get("/me", auth, async (req, res) => {
-  const user = await User.findById(req.user.id);
-  res.json(user);
+app.get("/profile", (req, res) => {
+  res.json({
+   message: "Profile accessed",
+    user: req.user
+  });
 });
 
 // Transfer
@@ -95,6 +123,7 @@ app.post("/crypto-fund", auth, async (req, res) => {
   res.json(response.data);
 });
 
-app.listen(process.env.PORT || 5000, () => {
-  console.log(`Server running on http://localhost:${process.env.PORT}`);
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
